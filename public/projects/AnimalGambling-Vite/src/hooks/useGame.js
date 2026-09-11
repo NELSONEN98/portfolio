@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  GOAL,
+  goalFor,
   CARD,
   hasRoomFor,
   SQUARE,
@@ -100,7 +100,11 @@ export function useGame() {
   const [playing, setPlaying] = useState(false);
   const [finished, setFinished] = useState(false);
   const [rolling, setRolling] = useState(false);
-  const [goal, setGoal] = useState(GOAL);
+  /* La meta depende de cuántos juegan y la fija `start()` con la mesa que
+     recibe. El valor inicial es el del duelo porque el estado de arranque
+     del motor es `[null, null]`: dos sillas. En online lo pisa el sondeo con
+     el que manda el servidor. */
+  const [goal, setGoal] = useState(goalFor(2));
   /* Hacia dónde va la ronda. Arranca hacia la derecha y lo da vuelta la
      carta de media vuelta. Vive en el motor y no en la pantalla porque es
      estado de la PARTIDA: decide el turno y los objetivos, no cómo se
@@ -133,6 +137,13 @@ export function useGame() {
     hayPartida.current = jugadores.length >= 2 && jugadores.every(Boolean);
     setBoard(makeBoard(rand));
     setPlayers(jugadores);
+    /* ►► Se CONGELA acá, con la mesa que arranca. ◄◄
+       No se deriva de `players.length` en cada lectura por el mismo motivo
+       que en el servidor: si una mesa pierde una silla, la meta no puede
+       cambiarle a los que siguen jugando. Acá en local nadie abandona, pero
+       la regla se escribe igual en los dos lados — dos motores que calculan
+       lo mismo de dos maneras distintas terminan discrepando. */
+    setGoal(goalFor(jugadores.length));
     setActive(0);
     // Toda partida empieza yendo hacia la derecha.
     setSentido(A_LA_DERECHA);
@@ -517,7 +528,7 @@ export function useGame() {
       const siguiente = [...prev];
       siguiente[active] = {
         ...prev[active],
-        score: cappedScore(miScore),
+        score: cappedScore(miScore, goal),
         current: 0,
         pendingCards: [],
         curseTurns: Math.max(0, (prev[active].curseTurns ?? 0) - 1),

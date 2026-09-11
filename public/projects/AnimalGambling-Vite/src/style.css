@@ -1926,10 +1926,11 @@ body {
  * por lo tanto entra en cualquier sitio donde ya entraban dos cifras. No
  * hace falta volver a medir mesa por mesa; se deduce.
  *
- * Lo paga un solo valor. `rules.ts` topea el puntaje en `GOAL`
- * (`Math.min(raw, GOAL)`), o sea que tres cifras existe únicamente en 100 —
- * el instante de ganar. Achicar ahí no compite con nada: la partida
- * terminó.
+ * Lo paga un solo valor. `cappedScore` topea el puntaje en la meta, o sea
+ * que tres cifras existe únicamente en 100 — el instante de ganar. Achicar
+ * ahí no compite con nada: la partida terminó. Y desde que la meta depende
+ * de cuántos juegan, sólo ocurre en el duelo de dos: con tres o cuatro la
+ * meta es 70 y nunca hay tres cifras.
  *
  * La clase la pone `Fighter.jsx` contando los caracteres, porque CSS no
  * sabe contar dígitos. Si algún día la meta pasa a cuatro cifras, esto hay
@@ -8511,6 +8512,37 @@ body {
 /* La regla del 1 y el acumulado. Va con tratamiento propio porque es la
    tensión sobre la que se apoya el juego entero, y en la lista se leía con
    el mismo peso que "el camino da la vuelta". */
+/* ►► Las metas, dentro de la regla 01. ◄◄
+ *
+ * Desde que la meta depende de cuántos juegan, el reglamento no puede decir
+ * un número y listo: tiene que decir la REGLA. Y cuando hay mesa dice
+ * además cuál le toca a ésta.
+ *
+ * Es un apartado y no un renglón suelto porque son dos hechos de distinto
+ * peso —"acá se juega a X" y "la regla general es Y/Z"— y sin separarlos el
+ * lector no sabe cuál de los tres números le aplica. Sangrado con un filete
+ * a la izquierda, que es lo que ya usa el resto del reglamento para decir
+ * "esto es una acotación de lo de arriba", no una regla nueva. */
+.rule-metas {
+  margin-top: 0.9em;
+  padding-left: 0.9em;
+  border-left: 2px solid rgba(255, 255, 255, 0.14);
+}
+
+.rule-metas p {
+  margin: 0.35em 0 0;
+  font-size: 0.94em;
+  opacity: 0.82;
+}
+
+/* El de ESTA mesa va primero, entero y sin apagar: es el único de los tres
+   números que le aplica al que está jugando ahora. El de abajo es contexto. */
+.rule-meta-esta {
+  font-size: 1em !important;
+  opacity: 1 !important;
+  color: var(--c-gold);
+}
+
 .rule-hero {
   border: 1px solid rgba(199, 54, 95, 0.45);
   border-radius: 0.8em;

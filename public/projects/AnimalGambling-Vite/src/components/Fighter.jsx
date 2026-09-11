@@ -442,11 +442,17 @@ export default function Fighter({
 
               Se marca acá y no en CSS porque CSS no sabe contar dígitos.
 
-              Y el estado dura poco: `rules.ts` topea el puntaje en `GOAL`
-              (`Math.min(raw, GOAL)`), así que tres cifras ocurre en un
-              único valor —exactamente 100— y por lo tanto sólo en el
-              instante de ganar. No es un modo del juego, es el último
-              fotograma. */}
+              Y el estado dura poco: `cappedScore` topea el puntaje en la
+              meta, así que tres cifras ocurre en un único valor —100— y
+              por lo tanto sólo en el instante de ganar. No es un modo del
+              juego, es el último fotograma.
+
+              Desde que la meta depende de cuántos juegan, además, esto
+              pasa ÚNICAMENTE en el duelo de dos: con tres o cuatro la meta
+              es 70 y el marcador no llega nunca a tres cifras. La clase se
+              calcula igual contando caracteres —no preguntando cuántos
+              juegan— porque así sigue siendo correcta el día que alguna
+              meta cambie. */}
           <div
             className={`f-score${score.bajando ? " down" : ""}${
               anunciaCambio ? (score.bajando ? " baja" : " sube") : ""

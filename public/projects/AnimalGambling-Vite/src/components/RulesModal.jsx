@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { EMOJIS } from "../emojis";
 import {
-  GOAL,
+  GOAL_DUELO,
+  GOAL_MESA,
   CARD,
   CARD_LABEL,
   HAND_LIMIT,
@@ -104,7 +105,24 @@ const CaraUno = () => (
   </svg>
 );
 
-export default function RulesModal({ abierta, onClose }) {
+/* ►► `goal` puede no existir, y eso NO es un descuido. ◄◄
+ *
+ * El botón de reglas vive en el menú Y en la partida (`App.jsx`, la
+ * condición `screen === "menu" || screen === "game"`). Desde el menú no hay
+ * mesa todavía: nadie eligió cuántos van a jugar, así que no hay UNA meta
+ * que mostrar.
+ *
+ * La salida fácil era poner 100 y seguir. Sería mentir a quien abre el
+ * reglamento antes de armar una mesa de cuatro, que se va a jugar a 70.
+ *
+ * Entonces: con mesa se dice el número de ESTA mesa y se aclara el otro
+ * caso; sin mesa se dice la regla entera, que es correcta en los dos
+ * contextos. El reglamento nunca afirma un número que no le consta. */
+export default function RulesModal({ abierta, onClose, goal = null }) {
+  const enMesa = typeof goal === "number";
+  /* Lo que se escribe donde antes iba un número fijo. Sin mesa, "la meta":
+     la frase sigue siendo gramatical y sigue siendo verdad. */
+  const laMeta = enMesa ? goal : "la meta";
   /* `paso` es el índice de la sección que se está leyendo; `pasoMax`, el
      más lejos que se llegó a avanzar. Separarlos es lo que permite volver
      para atrás sin perder el permiso de estar más adelante: `paso` puede
@@ -213,8 +231,21 @@ export default function RulesModal({ abierta, onClose }) {
             <>
               <Regla n="01" titulo="EL DUELO">
                 De dos a cuatro gatos, un dado y una mesa. Gana el primero
-                que llega a <b>{GOAL} puntos</b>. El que pierde paga las
-                copas.
+                que llega a la meta. El que pierde paga las copas.
+                <div className="rule-metas">
+                  {enMesa && (
+                    <p className="rule-meta-esta">
+                      En esta mesa se juega a <b>{goal} puntos</b>.
+                    </p>
+                  )}
+                  <p>
+                    La meta depende de cuántos sean:{" "}
+                    <b>{GOAL_DUELO} puntos</b> en el duelo de dos,{" "}
+                    <b>{GOAL_MESA}</b> con tres o cuatro. Con más gente te
+                    toca tirar menos seguido, así que la mesa grande llega
+                    antes para que la partida no se haga eterna.
+                  </p>
+                </div>
               </Regla>
 
               {/* ►► Lo primero que se ve al abrir el reglamento. ◄◄
@@ -223,7 +254,7 @@ export default function RulesModal({ abierta, onClose }) {
                   * encontraba nadie: el que abre esto quiere entender el
                   * juego, no consultar el dado. Y es LA regla — la tensión
                   * sobre la que se apoya todo: seguís tirando o te plantás.
-                  * Sin ella, "gana el que llega a 50" no explica nada.
+                  * Sin ella, "gana el que llega a la meta" no explica nada.
                   *
                   * Va después de EL DUELO y no antes porque necesita el
                   * objetivo para tener sentido: primero se dice a qué se
@@ -259,9 +290,9 @@ export default function RulesModal({ abierta, onClose }) {
 
               <Regla n="02" titulo="GANAR" tono="win">
                 En cuanto tu puntaje más lo acumulado del turno alcanza{" "}
-                {GOAL}, la partida termina ahí mismo: no hace falta que te
+                {laMeta}, la partida termina ahí mismo: no hace falta que te
                 plantes. El sobrante de la última tirada no cuenta, el
-                marcador queda clavado en {GOAL}.
+                marcador queda clavado en {laMeta}.
               </Regla>
             </>
           )}

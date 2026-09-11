@@ -1367,7 +1367,9 @@ export default function App() {
    * decían "100" y quedaron mintiendo el día que la meta bajó a 50 — y otra
    * vez el día que subió a 60. Un comentario con el valor escrito adentro
    * envejece solo, y éste ya lo demostró dos veces. La meta vive en
-   * `rules.ts` bajo `GOAL`; lo que se lea acá es historia, no el valor. */
+   * `rules.ts` bajo `goalFor()`, y desde que depende de cuántos juegan ya
+   * no hay UN número que escribir acá aunque se quisiera. Lo que se lea en
+   * estos comentarios es historia, no el valor. */
   const cerrandoPorMeta = useRef(false);
   /* El espejo se escribe en un efecto y no durante el pintado: `plantarse`
      se arma de nuevo en cada vuelta, así que listarlo en las dependencias
@@ -1762,7 +1764,16 @@ export default function App() {
       <Alerta alerta={alerta} />
 
       <CardGained carta={cartaGanada} onDone={() => setCartaGanada(null)} />
-      <RulesModal abierta={reglasAbiertas} onClose={() => setReglasAbiertas(false)} />
+      {/* La meta viaja sólo cuando hay mesa. Desde el menú va `null` y el
+          reglamento dice la regla entera en vez de inventar un número: no
+          se sabe todavía si va a ser un duelo o una mesa de cuatro.
+          `juego.goal` es el bueno en los dos modos — en online lo pisa el
+          sondeo con el que manda el servidor (más arriba, `setGoal`). */}
+      <RulesModal
+        abierta={reglasAbiertas}
+        onClose={() => setReglasAbiertas(false)}
+        goal={screen === "game" ? juego.goal : null}
+      />
       <Toasts toasts={toasts} onDismiss={dismiss} />
     </>
   );

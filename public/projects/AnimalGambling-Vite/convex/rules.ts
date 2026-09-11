@@ -10,55 +10,66 @@
  * el cliente predice.
  */
 
-/* ►► A cuánto se gana. ◄◄
+/* ►► A cuánto se gana: depende de cuántos sean. ◄◄
  *
- * Pasó por 100, por 50, por 60, y volvió a 100. Con +7,7 de promedio por
- * turno eso son unos trece turnos por jugador, contra los ocho de 60 y los
- * seis y medio de 50.
+ * Esto dejó de ser un número y pasó a ser una FUNCIÓN, y el motivo es que
+ * una partida de cuatro no dura lo mismo que un duelo aunque la meta sea la
+ * misma: con cuatro en la mesa te toca tirar una vez de cada cuatro, no una
+ * de cada dos. A +7,7 de promedio por turno, 100 puntos son unos trece
+ * turnos PROPIOS —y con cuatro jugadores eso son más de cincuenta turnos de
+ * mesa—. La partida se hace larga por la cantidad de gente, no por el
+ * número.
  *
- * ►► Por qué volvió a 100. ◄◄
+ *     duelo de dos   100 puntos   ~13 turnos propios, ~26 de mesa
+ *     tres o cuatro   70 puntos   ~9 turnos propios, ~27 y ~36 de mesa
  *
- * Porque lo dijo la mesa. El dueño del juego jugó varias partidas seguidas
- * y reportó dos cosas: que 60 se termina demasiado rápido para una partida
- * sola, y que seguía pasando que un turno alcanzara para cerrarla.
+ * Bajar a 70 con tres o cuatro deja la mesa parecida en tiempo real al
+ * duelo, que es lo que se quería.
  *
- * Lo segundo ya estaba escrito acá abajo como advertencia cuando la meta
- * subió de 50 a 60, y conviene no borrarlo porque sigue siendo cierto:
+ * ►► Lo que NO cambia con el número. ◄◄
  *
- *     "60 no lo IMPIDE, sólo lo hace menos frecuente: la racha que llega a
- *      50 llega a 60 casi con la misma probabilidad, porque lo que la corta
- *      es el 1 y no el número de la meta."
+ * Que alguien gane en un solo turno. Lo que corta un turno es el 1, no la
+ * meta, así que subirla o bajarla mueve la FRECUENCIA y nada más. Con el
+ * dado pelado hacen falta unas 25 tiradas limpias para 100 y unas 18 para
+ * 70:
  *
- * Eso vale igual para 100, y hay que decirlo sin maquillaje: **100 tampoco
- * lo impide**. Lo que cambia es cuánto cuesta. Un turno se corta cuando sale
- * un 1, o sea con probabilidad 1/6 por tirada; llegar a la meta pide
- * encadenar tiradas sin ese 1. Con el dado pelado —sin bonus, sin dos
- * dados, sin martini, que empujan los dos números para arriba— hacen falta
- * unas 15 tiradas limpias para 60 y unas 25 para 100:
+ *     (5/6)^25 ~ 1,0 %       (5/6)^18 ~ 3,8 %
  *
- *     (5/6)^15 ≈ 6,5 %      (5/6)^25 ≈ 1,0 %
- *
- * O sea alrededor de seis veces menos frecuente. No es un arreglo, es un
- * precio: pasó de "cada tantas partidas" a "rareza". El salto de 50 a 60
- * movía esa aguja un 30%; éste la mueve seis veces. Por eso 100 sí se siente
- * distinto y 60 no se sintió.
- *
- * Si algún día el objetivo pasa a ser que nadie pueda ganar en un turno —y
- * no sólo que sea raro—, la palanca sigue sin ser este número: sería un
+ * O sea que la mesa de tres y cuatro es casi cuatro veces más propensa a un
+ * turno que la cierre de una. Es el precio de que dure menos, y conviene
+ * saberlo antes que descubrirlo jugando. Si algún día hay que IMPEDIRLO —y
+ * no sólo hacerlo raro— la palanca sigue sin ser este número: sería un
  * tope al acumulado o un mínimo de turnos, y las dos son reglas nuevas.
  *
- * ►► Lo que este número arrastra. ◄◄
+ * ►► Por qué no queda un `GOAL` suelto. ◄◄
  *
- * 100 tiene TRES dígitos y 60 tenía dos. El marcador escala con el alto del
- * peleador (`--marcador`, en `style.css`), no con su ancho, así que la
- * cifra no se achica sola: se ensancha. Se midió en 390×844 con las cuatro
- * mesas y los dos jugadores en 100 —ver el commit— y entra; si algún día la
- * meta se va a cuatro dígitos, esto hay que volver a medirlo.
+ * Había uno y se borró a propósito. Una constante con ese nombre ya no
+ * significa nada —"la meta" no existe sin saber cuántos juegan— y dejarla
+ * de puente habría hecho que cada lugar que no se actualizó siguiera
+ * compilando y mintiendo en silencio. Borrándola, el compilador y el
+ * `eslint` senúlan uno por uno todos los sitios que hay que mirar. Un
+ * cambio de este tipo se quiere RUIDOSO.
  *
- * El número vive acá solo y lo leen las reglas, el motor local, el servidor
- * y el reglamento en pantalla. Cambiarlo es una línea justamente porque
- * nadie más lo escribe. */
-export const GOAL = 100;
+ * ►► Y la meta se CONGELA al arrancar. ◄◄
+ *
+ * No se deriva de `players.length` en cada lectura, y eso no es un detalle:
+ * cuando alguien abandona en partida, `leaveRoom` SACA su silla del array
+ * —está documentado ahí y es la decisión correcta para los objetivos—, así
+ * que una mesa de tres pasaría a tener dos y la meta saltaría de 70 a 100 a
+ * mitad de partida: el progreso de todos valdría menos, de golpe.
+ *
+ * El servidor la saca de `room.size`, que `startRoom` fija con los que de
+ * verdad se sentaron y `leaveRoom` no toca. El motor local la fija en
+ * `start()`, con la mesa que recibe. */
+export const GOAL_DUELO = 100;
+export const GOAL_MESA = 70;
+
+/* La meta de una mesa de `jugadores`. El `<= 2` y no `=== 2` por defensa:
+   una mesa no puede tener uno, pero si algo llegara con un número raro es
+   mejor que caiga en el duelo que en `undefined`. */
+export function goalFor(jugadores: number): number {
+  return jugadores <= 2 ? GOAL_DUELO : GOAL_MESA;
+}
 
 /* Un 1 quema el turno. Es la regla original y sigue siendo la que sostiene
    toda la tensión del juego. */
@@ -1123,9 +1134,14 @@ export function penaltyFor(
 
 
 /* Al ganar el marcador queda clavado en el objetivo: el sobrante de la
-   última tirada no es puntaje. */
-export function cappedScore(raw: number): number {
-  return Math.min(raw, GOAL);
+   última tirada no es puntaje.
+
+   La meta entra por parámetro desde que depende de cuántos juegan. Se pide
+   siempre y no tiene valor por defecto a propósito: un default habría
+   dejado pasar a quien se olvidó de pasarla, tapando con 100 una mesa de
+   cuatro. Si falta, que falle. */
+export function cappedScore(raw: number, goal: number): number {
+  return Math.min(raw, goal);
 }
 
 export function applyPunch(score: number): number {

@@ -5,7 +5,7 @@ import GameOverScreen from "./GameOverScreen";
 import RulesModal from "../components/RulesModal";
 import { newPlayers } from "../hooks/useGame";
 import { ROSTER } from "../roster";
-import { makeBoard, GOAL, A_LA_DERECHA } from "../../convex/rules";
+import { makeBoard, goalFor, A_LA_DERECHA } from "../../convex/rules";
 
 /* ►► LA MESA DE MENTIRA, PARA MIRAR EL RESPONSIVE. ◄◄
  *
@@ -44,17 +44,20 @@ import { makeBoard, GOAL, A_LA_DERECHA } from "../../convex/rules";
    que un "100": probar con una sola cifra miente sobre el ancho, que es
    justamente lo que este andamiaje viene a mirar.
 
-   El tope sale de `GOAL` y ya no de un 50 escrito a mano. Ese 50 era la
+   El tope sale de la meta de la mesa y ya no de un 50 escrito a mano — y
+   desde que la meta depende de cuántos juegan, tampoco de una constante:
+   `PUNTAJES` se recalcula con las sillas, porque el ancho del marcador que
+   este andamiaje viene a mirar es distinto en 100 que en 70. Ese 50 era la
    meta del día que se escribió esta línea y se quedó viejo dos veces —la
    meta pasó a 60 y después a 100—, así que el preview terminaba probando
    un ancho que el juego ya no usaba: exactamente el error que este archivo
    existe para evitar. */
-const PUNTAJES = [0, 7, GOAL];
+const puntajesDe = (cuantos) => [0, 7, goalFor(cuantos)];
 
 export default function PreviewMesa({ inicial = 4 }) {
   const [cuantos, setCuantos] = useState(Math.min(4, Math.max(2, inicial)));
   const [miLado, setMiLado] = useState(cuantos - 1);
-  const [puntaje, setPuntaje] = useState(GOAL);
+  const [puntaje, setPuntaje] = useState(goalFor(4));
   const [etapa, setEtapa] = useState(0);
   const [turno, setTurno] = useState(true);
 
@@ -100,11 +103,12 @@ export default function PreviewMesa({ inicial = 4 }) {
      verdad todos entran empatados en `puntaje`, y con eso el final
      mostraría cuatro empates sin decir nada del layout.
 
-     El ganador va en `GOAL` y no en un número suelto: el podio tiene que
+     El ganador va en la meta de ESTA mesa y no en un número suelto: el
+     podio tiene que
      mostrar el ancho del puntaje con el que de verdad se gana. */
   const jugadoresFinal = useMemo(
-    () => players.map((p, i) => ({ ...p, score: [GOAL, 33, 18, 4][i] ?? 0 })),
-    [players]
+    () => players.map((p, i) => ({ ...p, score: [goalFor(cuantos), 33, 18, 4][i] ?? 0 })),
+    [players, cuantos]
   );
 
 
@@ -172,7 +176,7 @@ export default function PreviewMesa({ inicial = 4 }) {
             active={turno ? lado : (lado + 1) % cuantos}
             playing
             rolling={false}
-            goal={GOAL}
+            goal={goalFor(cuantos)}
             online
             miLado={lado}
             sentido={A_LA_DERECHA}
@@ -193,7 +197,16 @@ export default function PreviewMesa({ inicial = 4 }) {
         )}
       </div>
 
-      <RulesModal abierta={reglasAbiertas} onClose={() => setReglasAbiertas(false)} />
+      {/* La meta también acá: este andamiaje existe para mirar la mesa con
+          distintas cantidades de jugadores, y desde que la meta depende de
+          eso, un reglamento que no la reciba mostraría la regla general
+          mientras la mesa de al lado dice 70. Justo el desfase que este
+          archivo viene a detectar. */}
+      <RulesModal
+        abierta={reglasAbiertas}
+        onClose={() => setReglasAbiertas(false)}
+        goal={goalFor(cuantos)}
+      />
 
       {/* La barra de perillas. Va con estilos en línea y no en `style.css`
           a propósito: es andamiaje de desarrollo, y mezclarlo con las reglas
@@ -254,7 +267,7 @@ export default function PreviewMesa({ inicial = 4 }) {
             ))}
 
             <span style={{ opacity: 0.6 }}>puntaje</span>
-            {PUNTAJES.map((p) => (
+            {puntajesDe(cuantos).map((p) => (
               <button key={p} style={boton(puntaje === p)} onClick={() => setPuntaje(p)}>
                 {p}
               </button>

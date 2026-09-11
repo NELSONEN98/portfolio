@@ -2,7 +2,7 @@ import { v, ConvexError } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import {
-  GOAL,
+  goalFor,
   makeBoard,
   CARD,
   hasRoomFor,
@@ -643,7 +643,17 @@ export const getRoom = query({
          saber a quién apunta la mira y qué contarle al jugador cuando la
          mesa se da vuelta. */
       sentido: sentidoOf(room),
-      goal: GOAL,
+      /* ►► La meta sale de `sizeOf`, NO de `players.length`. ◄◄
+       *
+       * Depende de cuántos juegan —100 en duelo, 70 con tres o cuatro— y
+       * `room.size` es el único número que no se mueve: `startRoom` lo fija
+       * con los que se sentaron y `leaveRoom` no lo toca. Contando el array
+       * en vivo, el que abandona en una mesa de tres le subiría la meta de
+       * 70 a 100 a los dos que quedan, a mitad de partida.
+       *
+       * En el vestibulo `size` es todavía para cuántos se ABRIÓ, y eso es lo
+       * correcto de mostrar ahí: la mesa dice a qué se va a jugar. */
+      goal: goalFor(sizeOf(room)),
       lastEvent,
       lastEvents,
     };
@@ -1028,8 +1038,12 @@ export const holdScore = mutation({
 
     /* El objetivo se evalúa después de la carta: robar 22 puede ser
        justo lo que te cierra la partida. */
-    const gameFinished = myScore >= GOAL;
-    const newScore = cappedScore(myScore);
+    /* La misma meta congelada que viaja en `getRoom`: si acá se contara el
+       array en vivo, un abandono cambiaría la condición de victoria en
+       plena mano. */
+    const meta = goalFor(sizeOf(room));
+    const gameFinished = myScore >= meta;
+    const newScore = cappedScore(myScore, meta);
 
     await ctx.db.insert("gameEvents", {
       roomId: args.roomId,
@@ -1041,7 +1055,7 @@ export const holdScore = mutation({
          no esperaban. */
       payload: {
         newScore,
-        goal: GOAL,
+        goal: meta,
         resolved,
         resolvedCount: resolved.length,
         saltos: flujo.saltos,
