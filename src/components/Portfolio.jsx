@@ -4,10 +4,10 @@ import "../assets/scss/ui/_Portfolio.scss";
 
 const PROJECTS = [
   {
-    id: "spacevr", title: "Space VR Plus", url: "https://spacevrplus.netlify.app/",
-    img: "/projects/spacevr/spacevr.PNG.jpg", cat: "react", tags: ["react", "js", "css"], coord: "SX-001",
-    desc: "Landing page designed and built for SPACE VR PLUS — a virtual reality company. Custom visual identity, immersive sections, and a tailored design system aligned with the brand.",
-    styleguide: "/projects/spacevr/styleguide.html",
+    id: "animal", title: "Gambling Katz", url: "https://gambling-katz.netlify.app/",
+    img: "/projects/AnimalGambling-Vite/img/portada.png", cat: "react", tags: ["react", "js", "css"], coord: "JX-108",
+    desc: "Online multiplayer dice game for 2-4 players. React + Convex for real-time rooms, Three.js physics for the die. Push your luck or lose it all — first to 60 wins.",
+    styleguide: "/projects/AnimalGambling/styleguide.html",
   },
   {
     id: "subinvoxa", title: "SubInvoxa", url: "https://subinvoxa.com/",
@@ -22,17 +22,17 @@ const PROJECTS = [
     img: "/projects/lou-reed/lou-reed.jpg", cat: "react", tags: ["react", "js", "css", "python"], coord: "JX-420",
     desc: "A website created for Velvet Underground and Lou Reed fans, where you can find all songs with tabs, lyrics, and chords. Data scraped with Python, frontend built with React.",
   },
-   {
+  {
+    id: "spacevr", title: "Space VR Plus", url: "https://spacevrplus.netlify.app/",
+    img: "/projects/spacevr/spacevr.PNG.jpg", cat: "react", tags: ["react", "js", "css"], coord: "SX-001",
+    desc: "Landing page designed and built for SPACE VR PLUS — a virtual reality company. Custom visual identity, immersive sections, and a tailored design system aligned with the brand.",
+    styleguide: "/projects/spacevr/styleguide.html",
+  },
+  {
     id: "arquitec", title: "Arquitectura Bosque", url: "/projects/arquitectura/index.html",
     img: "/projects/arquitectura/arquitectura.jpg", cat: "sass", tags: ["css", "html"], coord: "HX-010",
     desc: "Landing page showcasing Arquitectura Bosque — Basic, Premier, and Elite models highlighted dynamically.",
     styleguide: "/projects/arquitectura/styleguide.html",
-  },
-  {
-    id: "animal", title: "Animal Gambling", url: "https://gambling-katz.netlify.app/",
-    img: "/img/animal.PNG", cat: "react", tags: ["react", "js", "css"], coord: "JX-108",
-    desc: "Online multiplayer dice game for 2-4 players. React + Convex for real-time rooms, Three.js physics for the die. Push your luck or lose it all — first to 60 wins.",
-    styleguide: "/projects/AnimalGambling/styleguide.html",
   },
   {
     id: "moonframe", title: "MoonFrame", url: "https://moonframe.netlify.app/",
